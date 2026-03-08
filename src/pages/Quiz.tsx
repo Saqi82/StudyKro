@@ -51,11 +51,24 @@ export default function Quiz() {
     }
   };
 
-  const handleSelect = (opt: string) => {
-    if (selected) return;
-    const letter = opt.charAt(0);
-    setSelected(letter);
-    if (letter === questions[currentQ].correct_answer) setScore(score + 1);
+  // Find the correct option index - handles both "A) answer" and plain "answer" formats
+  const getCorrectIndex = (q: Question): number => {
+    const ca = q.correct_answer.trim();
+    // If correct_answer is a letter like "A", "B", etc.
+    const letterIndex = "ABCD".indexOf(ca.charAt(0).toUpperCase());
+    if (ca.length <= 2 && letterIndex >= 0) return letterIndex;
+    // If correct_answer is the full option text
+    const fullMatch = q.options.findIndex(o => o === ca || o.replace(/^[A-D]\)\s*/, "") === ca);
+    if (fullMatch >= 0) return fullMatch;
+    // Fallback: check if any option starts with the correct_answer letter
+    return q.options.findIndex(o => o.charAt(0).toUpperCase() === ca.charAt(0).toUpperCase());
+  };
+
+  const handleSelect = (optIndex: number) => {
+    if (selected !== null) return;
+    setSelected(optIndex);
+    const correctIdx = getCorrectIndex(questions[currentQ]);
+    if (optIndex === correctIdx) setScore(score + 1);
   };
 
   const nextQuestion = () => {
