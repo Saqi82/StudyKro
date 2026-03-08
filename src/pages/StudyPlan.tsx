@@ -10,6 +10,8 @@ import PageWrapper from "@/components/PageWrapper";
 import Loader from "@/components/Loader";
 import { toast } from "sonner";
 import { Calendar, AlertTriangle } from "lucide-react";
+import { useRateLimit } from "@/hooks/useRateLimit";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 
 interface DailyPlan { day: number; date?: string; focus_topic: string; tasks: string[]; hours: number; tip: string; }
 interface StudyPlanResult { total_days: number; overall_strategy: string; daily_plans: DailyPlan[]; resources: string[]; warning?: string | null; }
@@ -23,6 +25,9 @@ export default function StudyPlan() {
   const [loading, setLoading] = useState(false);
   const [plan, setPlan] = useState<StudyPlanResult | null>(null);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const checkRate = useRateLimit();
+  const isOnline = useOnlineStatus();
 
   useEffect(() => {
     const saved = localStorage.getItem("studyplan-checked");
@@ -36,7 +41,14 @@ export default function StudyPlan() {
   };
 
   const handleGenerate = async () => {
-    if (!subject.trim() || !examDate) { toast.error("Fill in subject and exam date"); return; }
+    const newErrors: Record<string, string> = {};
+    if (!subject.trim()) newErrors.subject = "Subject is required";
+    if (!examDate) newErrors.examDate = "Exam date is required";
+    else if (new Date(examDate) <= new Date()) newErrors.examDate = "Exam date must be in the future";
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
+    if (!isOnline) { toast.error("You're offline"); return; }
+    if (!checkRate()) return;
     setLoading(true);
     try {
       const data = await callAI("studyplan", { subject, examDate, hours, level, weakAreas });
@@ -67,11 +79,26 @@ export default function StudyPlan() {
 
       {!plan ? (
         <div className="space-y-4 max-w-md">
-          <Input placeholder="Subject (e.g., Organic Chemistry)" value={subject} onChange={(e) => setSubject(e.target.value)} />
+          <div>
+            <Input
+              placeholder="Subject (e.g., Organic Chemistry)"
+              value={subject}
+              onChange={(e) => { setSubject(e.target.value); setErrors(prev => ({ ...prev, subject: "" })); }}
+              maxLength={200}
+              className={errors.subject ? "border-destructive" : ""}
+            />
+            {errors.subject && <p className="text-xs text-destructive mt-1">{errors.subject}</p>}
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-xs text-muted-foreground mb-1 block">Exam Date</label>
-              <Input type="date" value={examDate} onChange={(e) => setExamDate(e.target.value)} />
+              <Input
+                type="date"
+                value={examDate}
+                onChange={(e) => { setExamDate(e.target.value); setErrors(prev => ({ ...prev, examDate: "" })); }}
+                className={errors.examDate ? "border-destructive" : ""}
+              />
+              {errors.examDate && <p className="text-xs text-destructive mt-1">{errors.examDate}</p>}
             </div>
             <div>
               <label className="text-xs text-muted-foreground mb-1 block">Hours/Day</label>
@@ -90,6 +117,7 @@ export default function StudyPlan() {
             </SelectContent>
           </Select>
           <Textarea placeholder="Weak areas (optional)" value={weakAreas} onChange={(e) => setWeakAreas(e.target.value)} maxLength={2000} className="min-h-[80px]" />
+          <p className="text-xs text-muted-foreground">{weakAreas.length.toLocaleString()} / 2,000 characters</p>
           <Button onClick={handleGenerate} disabled={loading} className="gradient-bg text-primary-foreground">Generate Study Plan</Button>
           {loading && <Loader message="Building your study plan..." />}
         </div>

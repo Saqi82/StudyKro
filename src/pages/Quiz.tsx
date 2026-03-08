@@ -8,6 +8,8 @@ import Loader from "@/components/Loader";
 import { toast } from "sonner";
 import { ClipboardList, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useRateLimit } from "@/hooks/useRateLimit";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 
 interface Question {
   question: string;
@@ -27,9 +29,16 @@ export default function Quiz() {
   const [selected, setSelected] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [error, setError] = useState("");
+  const checkRate = useRateLimit();
+  const isOnline = useOnlineStatus();
 
   const handleGenerate = async () => {
-    if (!topic.trim()) { toast.error("Enter a topic"); return; }
+    setError("");
+    if (!topic.trim()) { setError("Enter a topic"); return; }
+    if (topic.trim().length < 3) { setError("Topic must be at least 3 characters"); return; }
+    if (!isOnline) { toast.error("You're offline"); return; }
+    if (!checkRate()) return;
     setLoading(true);
     try {
       const data = await callAI("quiz", { topic, difficulty, count: parseInt(count) });
@@ -51,16 +60,12 @@ export default function Quiz() {
     }
   };
 
-  // Find the correct option index - handles both "A) answer" and plain "answer" formats
   const getCorrectIndex = (q: Question): number => {
     const ca = q.correct_answer.trim();
-    // If correct_answer is a letter like "A", "B", etc.
     const letterIndex = "ABCD".indexOf(ca.charAt(0).toUpperCase());
     if (ca.length <= 2 && letterIndex >= 0) return letterIndex;
-    // If correct_answer is the full option text
     const fullMatch = q.options.findIndex(o => o === ca || o.replace(/^[A-D]\)\s*/, "") === ca);
     if (fullMatch >= 0) return fullMatch;
-    // Fallback: check if any option starts with the correct_answer letter
     return q.options.findIndex(o => o.charAt(0).toUpperCase() === ca.charAt(0).toUpperCase());
   };
 
@@ -97,7 +102,16 @@ export default function Quiz() {
 
       {questions.length === 0 ? (
         <div className="space-y-4 max-w-md">
-          <Input placeholder="Topic (e.g., Photosynthesis)" value={topic} onChange={(e) => setTopic(e.target.value)} />
+          <div>
+            <Input
+              placeholder="Topic (e.g., Photosynthesis)"
+              value={topic}
+              onChange={(e) => { setTopic(e.target.value); setError(""); }}
+              maxLength={200}
+              className={error ? "border-destructive" : ""}
+            />
+            {error && <p className="text-xs text-destructive mt-1">{error}</p>}
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <Select value={difficulty} onValueChange={setDifficulty}>
               <SelectTrigger><SelectValue /></SelectTrigger>

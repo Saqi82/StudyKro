@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -5,15 +6,18 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import ErrorBoundary from "./components/ErrorBoundary";
+import OfflineBanner from "./components/OfflineBanner";
 import Navbar from "./components/Navbar";
-import Landing from "./pages/Landing";
-import Summarizer from "./pages/Summarizer";
-import Flashcards from "./pages/Flashcards";
-import Quiz from "./pages/Quiz";
-import StudyPlan from "./pages/StudyPlan";
-import ExamTips from "./pages/ExamTips";
-import About from "./pages/About";
-import NotFound from "./pages/NotFound";
+import Loader from "./components/Loader";
+
+const Landing = lazy(() => import("./pages/Landing"));
+const Summarizer = lazy(() => import("./pages/Summarizer"));
+const Flashcards = lazy(() => import("./pages/Flashcards"));
+const Quiz = lazy(() => import("./pages/Quiz"));
+const StudyPlan = lazy(() => import("./pages/StudyPlan"));
+const ExamTips = lazy(() => import("./pages/ExamTips"));
+const About = lazy(() => import("./pages/About"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
 
@@ -23,20 +27,23 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
+        <OfflineBanner />
         <BrowserRouter>
           <Navbar />
-          <AnimatePresence mode="wait">
-            <Routes>
-              <Route path="/" element={<Landing />} />
-              <Route path="/summarizer" element={<Summarizer />} />
-              <Route path="/flashcards" element={<Flashcards />} />
-              <Route path="/quiz" element={<Quiz />} />
-              <Route path="/studyplan" element={<StudyPlan />} />
-              <Route path="/examtips" element={<ExamTips />} />
-              <Route path="/about" element={<About />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </AnimatePresence>
+          <Suspense fallback={<Loader message="Loading page..." />}>
+            <AnimatePresence mode="wait">
+              <Routes>
+                <Route path="/" element={<Landing />} />
+                <Route path="/summarizer" element={<Summarizer />} />
+                <Route path="/flashcards" element={<Flashcards />} />
+                <Route path="/quiz" element={<Quiz />} />
+                <Route path="/studyplan" element={<StudyPlan />} />
+                <Route path="/examtips" element={<ExamTips />} />
+                <Route path="/about" element={<About />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </AnimatePresence>
+          </Suspense>
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
