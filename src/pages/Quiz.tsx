@@ -1,0 +1,187 @@
+import { useState } from "react";
+import { askOllama } from "@/lib/ollama";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import PageWrapper from "@/components/PageWrapper";
+import Loader from "@/components/Loader";
+import { toast } from "sonner";
+import { ClipboardList, RotateCcw } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface Question {
+  question: string;
+  options: string[];
+  correct_answer: string;
+  explanation: string;
+}
+
+export default function Quiz() {
+  const [topic, setTopic] = useState("");
+  const [difficulty, setDifficulty] = useState("Medium");
+  const [count, setCount] = useState("5");
+  const [loading, setLoading] = useState(false);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [quizTitle, setQuizTitle] = useState("");
+  const [currentQ, setCurrentQ] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const [answers, setAnswers] = useState<(string | null)[]>([]);
+
+  const handleGenerate = async () => {
+    if (!topic.trim()) { toast.error("Enter a topic"); return; }
+    setLoading(true);
+    try {
+      const prompt = `Create a multiple choice quiz. Return ONLY valid JSON:
+{"quiz_title":"...","questions":[{"question":"...","options":["A) ...","B) ...","C) ...","D) ..."],"correct_answer":"A","explanation":"..."}]}
+Topic: ${topic}, Difficulty: ${difficulty}, Count: ${count}`;
+      const data = await askOllama(prompt);
+      if (data.questions) {
+        setQuestions(data.questions);
+        setQuizTitle(data.quiz_title || topic);
+        setCurrentQ(0);
+        setSelected(null);
+        setScore(0);
+        setFinished(false);
+        setAnswers(new Array(data.questions.length).fill(null));
+        toast.success("Quiz ready!");
+      } else {
+        toast.error("AI response unclear, try again");
+      }
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSelect = (opt: string) => {
+    if (selected) return;
+    const letter = opt.charAt(0);
+    setSelected(letter);
+    const newAnswers = [...answers];
+    newAnswers[currentQ] = letter;
+    setAnswers(newAnswers);
+    if (letter === questions[currentQ].correct_answer) setScore(score + 1);
+  };
+
+  const nextQuestion = () => {
+    if (currentQ < questions.length - 1) {
+      setCurrentQ(currentQ + 1);
+      setSelected(null);
+    } else {
+      setFinished(true);
+    }
+  };
+
+  const retake = () => {
+    setCurrentQ(0);
+    setSelected(null);
+    setScore(0);
+    setFinished(false);
+    setAnswers(new Array(questions.length).fill(null));
+  };
+
+  const pct = Math.round((score / questions.length) * 100);
+  const grade = pct >= 90 ? "A+" : pct >= 80 ? "A" : pct >= 70 ? "B" : pct >= 60 ? "C" : pct >= 50 ? "D" : "F";
+  const feedback = pct >= 90 ? "Outstanding! 🌟" : pct >= 70 ? "Good job! Keep it up 💪" : pct >= 50 ? "Not bad, but review the material 📚" : "You need more practice. Don't give up! 🔁";
+
+  const q = questions[currentQ];
+
+  return (
+    <PageWrapper>
+      <div className="flex items-center gap-3 mb-6">
+        <div className="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center">
+          <ClipboardList className="h-5 w-5 text-primary-foreground" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-display font-bold">Quiz Generator</h1>
+          <p className="text-sm text-muted-foreground">Test your knowledge with AI-generated quizzes</p>
+        </div>
+      </div>
+
+      {questions.length === 0 ? (
+        <div className="space-y-4 max-w-md">
+          <Input placeholder="Topic (e.g., Photosynthesis)" value={topic} onChange={(e) => setTopic(e.target.value)} />
+          <div className="grid grid-cols-2 gap-3">
+            <Select value={difficulty} onValueChange={setDifficulty}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Easy">Easy</SelectItem>
+                <SelectItem value="Medium">Medium</SelectItem>
+                <SelectItem value="Hard">Hard</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={count} onValueChange={setCount}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="5">5 Questions</SelectItem>
+                <SelectItem value="10">10 Questions</SelectItem>
+                <SelectItem value="15">15 Questions</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Button onClick={handleGenerate} disabled={loading} className="gradient-bg text-primary-foreground">
+            Generate Quiz
+          </Button>
+          {loading && <Loader message="Creating quiz..." />}
+        </div>
+      ) : finished ? (
+        <div className="text-center py-12 space-y-4">
+          <div className="text-6xl font-display font-bold gradient-text">{pct}%</div>
+          <div className="text-3xl font-display font-bold">Grade: {grade}</div>
+          <p className="text-lg text-muted-foreground">{feedback}</p>
+          <p className="text-sm text-muted-foreground">{score} / {questions.length} correct</p>
+          <div className="flex gap-3 justify-center">
+            <Button onClick={retake} variant="outline"><RotateCcw className="h-4 w-4 mr-1" /> Retake</Button>
+            <Button onClick={() => setQuestions([])} className="gradient-bg text-primary-foreground">New Quiz</Button>
+          </div>
+        </div>
+      ) : q && (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between text-sm text-muted-foreground">
+            <span>Question {currentQ + 1} of {questions.length}</span>
+            <span>Score: {score}</span>
+          </div>
+          <div className="p-6 rounded-xl border bg-card">
+            <h2 className="font-display font-semibold text-lg mb-6">{q.question}</h2>
+            <div className="space-y-3">
+              {q.options.map((opt) => {
+                const letter = opt.charAt(0);
+                const isCorrect = letter === q.correct_answer;
+                const isSelected = letter === selected;
+                return (
+                  <button
+                    key={opt}
+                    onClick={() => handleSelect(opt)}
+                    disabled={!!selected}
+                    className={cn(
+                      "w-full text-left p-4 rounded-lg border transition-all text-sm",
+                      !selected && "hover:border-primary/50 hover:bg-primary/5",
+                      selected && isCorrect && "border-success bg-success/10",
+                      selected && isSelected && !isCorrect && "border-destructive bg-destructive/10",
+                      selected && !isCorrect && !isSelected && "opacity-50"
+                    )}
+                  >
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+            {selected && (
+              <div className="mt-4 p-4 rounded-lg bg-muted text-sm">
+                <span className="font-semibold">Explanation:</span> {q.explanation}
+              </div>
+            )}
+          </div>
+          {selected && (
+            <Button onClick={nextQuestion} className="gradient-bg text-primary-foreground">
+              {currentQ < questions.length - 1 ? "Next Question" : "See Results"}
+            </Button>
+          )}
+        </div>
+      )}
+    </PageWrapper>
+  );
+}
