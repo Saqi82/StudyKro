@@ -86,7 +86,8 @@ export default function Flashcards() {
 
       {cards.length === 0 ? (
         <>
-          <Textarea placeholder="Paste notes or type a topic..." value={input} onChange={(e) => setInput(e.target.value)} className="min-h-[150px] mb-4" />
+          <Textarea placeholder="Paste notes or type a topic..." value={input} onChange={(e) => setInput(e.target.value)} maxLength={10000} className="min-h-[150px] mb-2" />
+          <p className="text-xs text-muted-foreground mb-4">{input.length.toLocaleString()} / 10,000 characters</p>
           <Button onClick={handleGenerate} disabled={loading} className="gradient-bg text-primary-foreground">Generate Flashcards</Button>
           {loading && <Loader message="Creating flashcards..." />}
         </>
