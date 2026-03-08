@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Brain, FileText, Layers, ClipboardList, Calendar, Target, Menu, X } from "lucide-react";
+import { Brain, FileText, Layers, ClipboardList, Calendar, Target, Menu, X, Info } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
