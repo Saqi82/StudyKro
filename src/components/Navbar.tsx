@@ -1,6 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
 import { Brain, FileText, Layers, ClipboardList, Calendar, Target, Menu, X } from "lucide-react";
-import OllamaStatus from "./OllamaStatus";
 import ThemeToggle from "./ThemeToggle";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -25,7 +24,6 @@ export default function Navbar() {
           <span className="gradient-text">StudyMind AI</span>
         </Link>
 
-        {/* Desktop */}
         <div className="hidden md:flex items-center gap-1">
           {links.map((l) => (
             <Link
@@ -45,7 +43,10 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-2">
-          <OllamaStatus />
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-success/10 text-success">
+            <span className="w-2 h-2 rounded-full bg-success animate-pulse-glow" />
+            AI Ready
+          </span>
           <ThemeToggle />
           <button className="md:hidden p-2" onClick={() => setOpen(!open)}>
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -53,7 +54,6 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile */}
       {open && (
         <div className="md:hidden border-t bg-card p-4 space-y-1">
           {links.map((l) => (
