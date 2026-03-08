@@ -10,6 +10,12 @@ serve(async (req) => {
 
   try {
     const { topic, difficulty, count } = await req.json();
+    if (!topic || typeof topic !== "string" || topic.length > 500) {
+      return new Response(JSON.stringify({ error: "Topic must be a string under 500 characters." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    if (!["easy", "medium", "hard"].includes(String(difficulty).toLowerCase())) {
+      return new Response(JSON.stringify({ error: "Difficulty must be easy, medium, or hard." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 

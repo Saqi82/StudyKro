@@ -10,6 +10,9 @@ serve(async (req) => {
 
   try {
     const { notes } = await req.json();
+    if (!notes || typeof notes !== "string" || notes.length > 12000) {
+      return new Response(JSON.stringify({ error: "Input must be a string under 12,000 characters." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
