@@ -52,8 +52,12 @@ export default function Summarizer() {
         placeholder="Paste your lecture notes here..."
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
-        className="min-h-[200px] mb-4"
+        maxLength={10000}
+        className="min-h-[200px] mb-2"
       />
+      <div className="flex items-center justify-between mb-4">
+        <span className="text-xs text-muted-foreground">{notes.length.toLocaleString()} / 10,000 characters</span>
+      </div>
       <Button onClick={handleSubmit} disabled={loading} className="gradient-bg text-primary-foreground">
         {loading ? "Summarizing..." : "Summarize Notes"}
       </Button>

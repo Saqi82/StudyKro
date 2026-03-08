@@ -89,7 +89,7 @@ export default function StudyPlan() {
               <SelectItem value="Advanced">Advanced</SelectItem>
             </SelectContent>
           </Select>
-          <Textarea placeholder="Weak areas (optional)" value={weakAreas} onChange={(e) => setWeakAreas(e.target.value)} className="min-h-[80px]" />
+          <Textarea placeholder="Weak areas (optional)" value={weakAreas} onChange={(e) => setWeakAreas(e.target.value)} maxLength={2000} className="min-h-[80px]" />
           <Button onClick={handleGenerate} disabled={loading} className="gradient-bg text-primary-foreground">Generate Study Plan</Button>
           {loading && <Loader message="Building your study plan..." />}
         </div>
