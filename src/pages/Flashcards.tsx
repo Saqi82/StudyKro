@@ -109,7 +109,7 @@ export default function Flashcards() {
             </div>
           ) : card && (
             <>
-              <div className="flip-card mx-auto cursor-pointer" style={{ width: "100%", maxWidth: 480, height: 280 }} onClick={() => setFlipped(!flipped)}>
+              <div className="flip-card mx-auto cursor-pointer" style={{ width: "100%", maxWidth: 480, height: 280 }} onClick={() => setFlipped(!flipped)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlipped(!flipped); } }} tabIndex={0} role="button" aria-label={flipped ? "Flip to question" : "Flip to answer"}>
                 <div className={cn("flip-card-inner relative w-full h-full", flipped && "flipped")}>
                   <div className="flip-card-front absolute inset-0 rounded-2xl border bg-card p-8 flex flex-col items-center justify-center card-shadow">
                     <span className={cn("text-xs px-2.5 py-1 rounded-full border mb-4", diffColors[card.difficulty])}>{card.difficulty}</span>
