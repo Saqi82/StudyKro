@@ -11,6 +11,7 @@ import Flashcards from "./pages/Flashcards";
 import Quiz from "./pages/Quiz";
 import StudyPlan from "./pages/StudyPlan";
 import ExamTips from "./pages/ExamTips";
+import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
