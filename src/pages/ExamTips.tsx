@@ -7,6 +7,8 @@ import PageWrapper from "@/components/PageWrapper";
 import Loader from "@/components/Loader";
 import { toast } from "sonner";
 import { Target, AlertTriangle, Clock, Trophy } from "lucide-react";
+import { useRateLimit } from "@/hooks/useRateLimit";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 
 interface ExamTipsResult {
   likely_questions: string[];
@@ -23,9 +25,16 @@ export default function ExamTips() {
   const [examType, setExamType] = useState("Midterm");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ExamTipsResult | null>(null);
+  const [error, setError] = useState("");
+  const checkRate = useRateLimit();
+  const isOnline = useOnlineStatus();
 
   const handleGenerate = async () => {
-    if (!subject.trim()) { toast.error("Enter a subject"); return; }
+    setError("");
+    if (!subject.trim()) { setError("Enter a subject"); return; }
+    if (subject.trim().length < 3) { setError("Subject must be at least 3 characters"); return; }
+    if (!isOnline) { toast.error("You're offline"); return; }
+    if (!checkRate()) return;
     setLoading(true);
     try {
       const data = await callAI("examtips", { subject, topic, examType });
@@ -54,8 +63,17 @@ export default function ExamTips() {
 
       {!result ? (
         <div className="space-y-4 max-w-md">
-          <Input placeholder="Subject (e.g., Data Structures)" value={subject} onChange={(e) => setSubject(e.target.value)} />
-          <Input placeholder="Specific topic (optional)" value={topic} onChange={(e) => setTopic(e.target.value)} />
+          <div>
+            <Input
+              placeholder="Subject (e.g., Data Structures)"
+              value={subject}
+              onChange={(e) => { setSubject(e.target.value); setError(""); }}
+              maxLength={200}
+              className={error ? "border-destructive" : ""}
+            />
+            {error && <p className="text-xs text-destructive mt-1">{error}</p>}
+          </div>
+          <Input placeholder="Specific topic (optional)" value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={200} />
           <Select value={examType} onValueChange={setExamType}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>

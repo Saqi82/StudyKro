@@ -6,6 +6,8 @@ import PageWrapper from "@/components/PageWrapper";
 import Loader from "@/components/Loader";
 import { toast } from "sonner";
 import { FileText, Lightbulb, BookOpen, AlertTriangle } from "lucide-react";
+import { useRateLimit } from "@/hooks/useRateLimit";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 
 interface SummaryResult {
   title?: string;
@@ -20,9 +22,16 @@ export default function Summarizer() {
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<SummaryResult | null>(null);
+  const [error, setError] = useState("");
+  const checkRate = useRateLimit();
+  const isOnline = useOnlineStatus();
 
   const handleSubmit = async () => {
-    if (!notes.trim()) { toast.error("Please paste some notes first"); return; }
+    setError("");
+    if (!notes.trim()) { setError("Please paste some notes first"); return; }
+    if (notes.trim().length < 20) { setError("Notes must be at least 20 characters"); return; }
+    if (!isOnline) { toast.error("You're offline"); return; }
+    if (!checkRate()) return;
     setLoading(true);
     setResult(null);
     try {
@@ -51,10 +60,11 @@ export default function Summarizer() {
       <Textarea
         placeholder="Paste your lecture notes here..."
         value={notes}
-        onChange={(e) => setNotes(e.target.value)}
+        onChange={(e) => { setNotes(e.target.value); setError(""); }}
         maxLength={10000}
-        className="min-h-[200px] mb-2"
+        className={`min-h-[200px] mb-1 ${error ? "border-destructive" : ""}`}
       />
+      {error && <p className="text-xs text-destructive mb-1">{error}</p>}
       <div className="flex items-center justify-between mb-4">
         <span className="text-xs text-muted-foreground">{notes.length.toLocaleString()} / 10,000 characters</span>
       </div>
