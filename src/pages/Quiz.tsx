@@ -24,7 +24,7 @@ export default function Quiz() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [quizTitle, setQuizTitle] = useState("");
   const [currentQ, setCurrentQ] = useState(0);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
 
@@ -51,11 +51,24 @@ export default function Quiz() {
     }
   };
 
-  const handleSelect = (opt: string) => {
-    if (selected) return;
-    const letter = opt.charAt(0);
-    setSelected(letter);
-    if (letter === questions[currentQ].correct_answer) setScore(score + 1);
+  // Find the correct option index - handles both "A) answer" and plain "answer" formats
+  const getCorrectIndex = (q: Question): number => {
+    const ca = q.correct_answer.trim();
+    // If correct_answer is a letter like "A", "B", etc.
+    const letterIndex = "ABCD".indexOf(ca.charAt(0).toUpperCase());
+    if (ca.length <= 2 && letterIndex >= 0) return letterIndex;
+    // If correct_answer is the full option text
+    const fullMatch = q.options.findIndex(o => o === ca || o.replace(/^[A-D]\)\s*/, "") === ca);
+    if (fullMatch >= 0) return fullMatch;
+    // Fallback: check if any option starts with the correct_answer letter
+    return q.options.findIndex(o => o.charAt(0).toUpperCase() === ca.charAt(0).toUpperCase());
+  };
+
+  const handleSelect = (optIndex: number) => {
+    if (selected !== null) return;
+    setSelected(optIndex);
+    const correctIdx = getCorrectIndex(questions[currentQ]);
+    if (optIndex === correctIdx) setScore(score + 1);
   };
 
   const nextQuestion = () => {
@@ -126,30 +139,30 @@ export default function Quiz() {
           <div className="p-6 rounded-xl border bg-card">
             <h2 className="font-display font-semibold text-lg mb-6">{q.question}</h2>
             <div className="space-y-3">
-              {q.options.map((opt) => {
-                const letter = opt.charAt(0);
-                const isCorrect = letter === q.correct_answer;
-                const isSelected = letter === selected;
+              {q.options.map((opt, idx) => {
+                const correctIdx = getCorrectIndex(q);
+                const isCorrect = idx === correctIdx;
+                const isSelected = idx === selected;
                 return (
-                  <button key={opt} onClick={() => handleSelect(opt)} disabled={!!selected}
+                  <button key={opt} onClick={() => handleSelect(idx)} disabled={selected !== null}
                     className={cn("w-full text-left p-4 rounded-lg border transition-all text-sm",
-                      !selected && "hover:border-primary/50 hover:bg-primary/5",
-                      selected && isCorrect && "border-success bg-success/10",
-                      selected && isSelected && !isCorrect && "border-destructive bg-destructive/10",
-                      selected && !isCorrect && !isSelected && "opacity-50"
+                      selected === null && "hover:border-primary/50 hover:bg-primary/5",
+                      selected !== null && isCorrect && "border-success bg-success/10",
+                      selected !== null && isSelected && !isCorrect && "border-destructive bg-destructive/10",
+                      selected !== null && !isCorrect && !isSelected && "opacity-50"
                     )}>
                     {opt}
                   </button>
                 );
               })}
             </div>
-            {selected && (
+            {selected !== null && (
               <div className="mt-4 p-4 rounded-lg bg-muted text-sm">
                 <span className="font-semibold">Explanation:</span> {q.explanation}
               </div>
             )}
           </div>
-          {selected && (
+          {selected !== null && (
             <Button onClick={nextQuestion} className="gradient-bg text-primary-foreground">
               {currentQ < questions.length - 1 ? "Next Question" : "See Results"}
             </Button>
