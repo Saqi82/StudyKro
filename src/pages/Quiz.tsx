@@ -156,13 +156,13 @@ export default function Quiz() {
                 );
               })}
             </div>
-            {selected && (
+            {selected !== null && (
               <div className="mt-4 p-4 rounded-lg bg-muted text-sm">
                 <span className="font-semibold">Explanation:</span> {q.explanation}
               </div>
             )}
           </div>
-          {selected && (
+          {selected !== null && (
             <Button onClick={nextQuestion} className="gradient-bg text-primary-foreground">
               {currentQ < questions.length - 1 ? "Next Question" : "See Results"}
             </Button>
