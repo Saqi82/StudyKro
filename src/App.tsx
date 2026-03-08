@@ -31,6 +31,7 @@ const App = () => (
             <Route path="/quiz" element={<Quiz />} />
             <Route path="/studyplan" element={<StudyPlan />} />
             <Route path="/examtips" element={<ExamTips />} />
+            <Route path="/about" element={<About />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AnimatePresence>
