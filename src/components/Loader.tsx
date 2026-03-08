@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { Brain } from "lucide-react";
 
@@ -10,7 +11,7 @@ const tips = [
 ];
 
 export default function Loader({ message = "AI is thinking..." }: { message?: string }) {
-  const tip = tips[Math.floor(Math.random() * tips.length)];
+  const tip = useMemo(() => tips[Math.floor(Math.random() * tips.length)], []);
 
   return (
     <div className="flex flex-col items-center justify-center py-16 gap-4">

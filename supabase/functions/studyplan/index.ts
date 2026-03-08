@@ -10,6 +10,12 @@ serve(async (req) => {
 
   try {
     const { subject, examDate, hours, level, weakAreas } = await req.json();
+    if (!subject || typeof subject !== "string" || subject.length > 500) {
+      return new Response(JSON.stringify({ error: "Subject must be a string under 500 characters." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    if (weakAreas && typeof weakAreas === "string" && weakAreas.length > 2000) {
+      return new Response(JSON.stringify({ error: "Weak areas must be under 2,000 characters." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
