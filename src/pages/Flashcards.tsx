@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { askOllama } from "@/lib/ollama";
+import { callAI } from "@/lib/ai";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
@@ -30,18 +30,12 @@ export default function Flashcards() {
   const [learned, setLearned] = useState<Set<number>>(new Set());
 
   const activeCards = cards.filter((_, i) => !learned.has(i));
-  const activeIndex = cards.findIndex((_, i) => !learned.has(i) && cards.indexOf(cards.filter((__, j) => !learned.has(j))[current]) === i);
 
   const handleGenerate = async () => {
     if (!input.trim()) { toast.error("Enter a topic or notes"); return; }
     setLoading(true);
     try {
-      const prompt = `You are a study assistant. Create 10 flashcards from this content. Return ONLY valid JSON:
-{"flashcards":[{"question":"...","answer":"...","difficulty":"Easy"}]}
-Difficulty must be "Easy", "Medium", or "Hard".
-
-Content: ${input}`;
-      const data = await askOllama(prompt);
+      const data = await callAI("flashcards", { content: input });
       if (data.flashcards) {
         setCards(data.flashcards);
         setCurrent(0);
@@ -92,35 +86,20 @@ Content: ${input}`;
 
       {cards.length === 0 ? (
         <>
-          <Textarea
-            placeholder="Paste notes or type a topic..."
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            className="min-h-[150px] mb-4"
-          />
-          <Button onClick={handleGenerate} disabled={loading} className="gradient-bg text-primary-foreground">
-            Generate Flashcards
-          </Button>
+          <Textarea placeholder="Paste notes or type a topic..." value={input} onChange={(e) => setInput(e.target.value)} className="min-h-[150px] mb-4" />
+          <Button onClick={handleGenerate} disabled={loading} className="gradient-bg text-primary-foreground">Generate Flashcards</Button>
           {loading && <Loader message="Creating flashcards..." />}
         </>
       ) : (
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">
-              {activeCards.length} cards remaining • {learned.size} learned
-            </span>
+            <span className="text-sm text-muted-foreground">{activeCards.length} cards remaining • {learned.size} learned</span>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={shuffleCards}>
-                <Shuffle className="h-4 w-4 mr-1" /> Shuffle
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => { setCards([]); setCurrent(0); setLearned(new Set()); }}>
-                New Deck
-              </Button>
+              <Button variant="outline" size="sm" onClick={shuffleCards}><Shuffle className="h-4 w-4 mr-1" /> Shuffle</Button>
+              <Button variant="outline" size="sm" onClick={() => { setCards([]); setCurrent(0); setLearned(new Set()); }}>New Deck</Button>
             </div>
           </div>
-
           <Progress value={(learned.size / cards.length) * 100} className="h-2" />
-
           {activeCards.length === 0 ? (
             <div className="text-center py-16">
               <div className="text-5xl mb-4">🎉</div>
@@ -129,16 +108,10 @@ Content: ${input}`;
             </div>
           ) : card && (
             <>
-              <div
-                className="flip-card mx-auto cursor-pointer"
-                style={{ width: "100%", maxWidth: 480, height: 280 }}
-                onClick={() => setFlipped(!flipped)}
-              >
+              <div className="flip-card mx-auto cursor-pointer" style={{ width: "100%", maxWidth: 480, height: 280 }} onClick={() => setFlipped(!flipped)}>
                 <div className={cn("flip-card-inner relative w-full h-full", flipped && "flipped")}>
                   <div className="flip-card-front absolute inset-0 rounded-2xl border bg-card p-8 flex flex-col items-center justify-center card-shadow">
-                    <span className={cn("text-xs px-2.5 py-1 rounded-full border mb-4", diffColors[card.difficulty])}>
-                      {card.difficulty}
-                    </span>
+                    <span className={cn("text-xs px-2.5 py-1 rounded-full border mb-4", diffColors[card.difficulty])}>{card.difficulty}</span>
                     <p className="text-center font-display font-semibold text-lg">{card.question}</p>
                     <p className="text-xs text-muted-foreground mt-4">Click to flip</p>
                   </div>
@@ -147,18 +120,11 @@ Content: ${input}`;
                   </div>
                 </div>
               </div>
-
               <div className="flex items-center justify-center gap-3">
-                <Button variant="outline" size="icon" disabled={current === 0} onClick={() => { setCurrent(current - 1); setFlipped(false); }}>
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
+                <Button variant="outline" size="icon" disabled={current === 0} onClick={() => { setCurrent(current - 1); setFlipped(false); }}><ChevronLeft className="h-4 w-4" /></Button>
                 <span className="text-sm font-medium">{current + 1} / {activeCards.length}</span>
-                <Button variant="outline" size="icon" disabled={current >= activeCards.length - 1} onClick={() => { setCurrent(current + 1); setFlipped(false); }}>
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-                <Button variant="outline" size="sm" onClick={markLearned} className="ml-2">
-                  <Check className="h-4 w-4 mr-1" /> Learned
-                </Button>
+                <Button variant="outline" size="icon" disabled={current >= activeCards.length - 1} onClick={() => { setCurrent(current + 1); setFlipped(false); }}><ChevronRight className="h-4 w-4" /></Button>
+                <Button variant="outline" size="sm" onClick={markLearned} className="ml-2"><Check className="h-4 w-4 mr-1" /> Learned</Button>
               </div>
             </>
           )}
