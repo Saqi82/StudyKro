@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { askOllama } from "@/lib/ollama";
+import { callAI } from "@/lib/ai";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import PageWrapper from "@/components/PageWrapper";
@@ -26,24 +26,11 @@ export default function Summarizer() {
     setLoading(true);
     setResult(null);
     try {
-      const prompt = `You are an academic assistant. Analyze these student notes and return ONLY valid JSON (no extra text) in this exact format:
-{
-  "title": "detected topic title",
-  "short_summary": "3 sentence summary",
-  "key_points": ["point 1", "point 2", "point 3", "point 4", "point 5"],
-  "definitions": [{"term": "...", "definition": "..."}],
-  "important_formulas": ["formula if any"],
-  "remember_this": "single most important takeaway"
-}
-
-Student Notes:
-${notes}`;
-      const data = await askOllama(prompt);
-      if (data.error) { toast.error("AI response unclear, try again"); return; }
+      const data = await callAI("summarize", { notes });
       setResult(data);
       toast.success("Notes summarized!");
     } catch (e: any) {
-      toast.error(e.message || "Failed to connect to AI");
+      toast.error(e.message || "Failed to summarize");
     } finally {
       setLoading(false);
     }
@@ -81,7 +68,6 @@ ${notes}`;
               <p className="text-muted-foreground">{result.short_summary}</p>
             </div>
           )}
-
           {result.key_points && result.key_points.length > 0 && (
             <div className="p-6 rounded-xl border bg-card">
               <h3 className="font-display font-semibold flex items-center gap-2 mb-3">
@@ -92,7 +78,6 @@ ${notes}`;
               </ol>
             </div>
           )}
-
           {result.definitions && result.definitions.length > 0 && (
             <div className="p-6 rounded-xl border bg-card">
               <h3 className="font-display font-semibold flex items-center gap-2 mb-3">
@@ -108,7 +93,6 @@ ${notes}`;
               </div>
             </div>
           )}
-
           {result.important_formulas && result.important_formulas.length > 0 && (
             <div className="p-6 rounded-xl border bg-card">
               <h3 className="font-display font-semibold mb-3">📐 Formulas</h3>
@@ -119,7 +103,6 @@ ${notes}`;
               </div>
             </div>
           )}
-
           {result.remember_this && (
             <div className="p-6 rounded-xl border-2 border-warning/40 bg-warning/5">
               <h3 className="font-display font-semibold flex items-center gap-2 mb-2">

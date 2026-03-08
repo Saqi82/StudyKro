@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { askOllama } from "@/lib/ollama";
+import { callAI } from "@/lib/ai";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -27,16 +27,12 @@ export default function Quiz() {
   const [selected, setSelected] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
-  const [answers, setAnswers] = useState<(string | null)[]>([]);
 
   const handleGenerate = async () => {
     if (!topic.trim()) { toast.error("Enter a topic"); return; }
     setLoading(true);
     try {
-      const prompt = `Create a multiple choice quiz. Return ONLY valid JSON:
-{"quiz_title":"...","questions":[{"question":"...","options":["A) ...","B) ...","C) ...","D) ..."],"correct_answer":"A","explanation":"..."}]}
-Topic: ${topic}, Difficulty: ${difficulty}, Count: ${count}`;
-      const data = await askOllama(prompt);
+      const data = await callAI("quiz", { topic, difficulty, count: parseInt(count) });
       if (data.questions) {
         setQuestions(data.questions);
         setQuizTitle(data.quiz_title || topic);
@@ -44,7 +40,6 @@ Topic: ${topic}, Difficulty: ${difficulty}, Count: ${count}`;
         setSelected(null);
         setScore(0);
         setFinished(false);
-        setAnswers(new Array(data.questions.length).fill(null));
         toast.success("Quiz ready!");
       } else {
         toast.error("AI response unclear, try again");
@@ -60,33 +55,19 @@ Topic: ${topic}, Difficulty: ${difficulty}, Count: ${count}`;
     if (selected) return;
     const letter = opt.charAt(0);
     setSelected(letter);
-    const newAnswers = [...answers];
-    newAnswers[currentQ] = letter;
-    setAnswers(newAnswers);
     if (letter === questions[currentQ].correct_answer) setScore(score + 1);
   };
 
   const nextQuestion = () => {
-    if (currentQ < questions.length - 1) {
-      setCurrentQ(currentQ + 1);
-      setSelected(null);
-    } else {
-      setFinished(true);
-    }
+    if (currentQ < questions.length - 1) { setCurrentQ(currentQ + 1); setSelected(null); }
+    else setFinished(true);
   };
 
-  const retake = () => {
-    setCurrentQ(0);
-    setSelected(null);
-    setScore(0);
-    setFinished(false);
-    setAnswers(new Array(questions.length).fill(null));
-  };
+  const retake = () => { setCurrentQ(0); setSelected(null); setScore(0); setFinished(false); };
 
-  const pct = Math.round((score / questions.length) * 100);
+  const pct = questions.length ? Math.round((score / questions.length) * 100) : 0;
   const grade = pct >= 90 ? "A+" : pct >= 80 ? "A" : pct >= 70 ? "B" : pct >= 60 ? "C" : pct >= 50 ? "D" : "F";
-  const feedback = pct >= 90 ? "Outstanding! 🌟" : pct >= 70 ? "Good job! Keep it up 💪" : pct >= 50 ? "Not bad, but review the material 📚" : "You need more practice. Don't give up! 🔁";
-
+  const feedback = pct >= 90 ? "Outstanding! 🌟" : pct >= 70 ? "Good job! Keep it up 💪" : pct >= 50 ? "Not bad, review the material 📚" : "More practice needed 🔁";
   const q = questions[currentQ];
 
   return (
@@ -122,9 +103,7 @@ Topic: ${topic}, Difficulty: ${difficulty}, Count: ${count}`;
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={handleGenerate} disabled={loading} className="gradient-bg text-primary-foreground">
-            Generate Quiz
-          </Button>
+          <Button onClick={handleGenerate} disabled={loading} className="gradient-bg text-primary-foreground">Generate Quiz</Button>
           {loading && <Loader message="Creating quiz..." />}
         </div>
       ) : finished ? (
@@ -152,18 +131,13 @@ Topic: ${topic}, Difficulty: ${difficulty}, Count: ${count}`;
                 const isCorrect = letter === q.correct_answer;
                 const isSelected = letter === selected;
                 return (
-                  <button
-                    key={opt}
-                    onClick={() => handleSelect(opt)}
-                    disabled={!!selected}
-                    className={cn(
-                      "w-full text-left p-4 rounded-lg border transition-all text-sm",
+                  <button key={opt} onClick={() => handleSelect(opt)} disabled={!!selected}
+                    className={cn("w-full text-left p-4 rounded-lg border transition-all text-sm",
                       !selected && "hover:border-primary/50 hover:bg-primary/5",
                       selected && isCorrect && "border-success bg-success/10",
                       selected && isSelected && !isCorrect && "border-destructive bg-destructive/10",
                       selected && !isCorrect && !isSelected && "opacity-50"
-                    )}
-                  >
+                    )}>
                     {opt}
                   </button>
                 );
