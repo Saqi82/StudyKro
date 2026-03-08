@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Brain, FileText, Layers, ClipboardList, Calendar, Target, Menu, X } from "lucide-react";
+import { Brain, FileText, Layers, ClipboardList, Calendar, Target, Menu, X, Info } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,7 @@ const links = [
   { to: "/quiz", label: "Quiz", icon: ClipboardList },
   { to: "/studyplan", label: "Study Plan", icon: Calendar },
   { to: "/examtips", label: "Exam Tips", icon: Target },
+  { to: "/about", label: "About", icon: Info },
 ];
 
 export default function Navbar() {
