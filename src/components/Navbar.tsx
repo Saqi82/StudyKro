@@ -10,7 +10,7 @@ const links = [
   { to: "/quiz", label: "Quiz", icon: ClipboardList },
   { to: "/studyplan", label: "Study Plan", icon: Calendar },
   { to: "/examtips", label: "Exam Tips", icon: Target },
-  { to: "/about", label: "About", icon: Target },
+  { to: "/about", label: "About", icon: Info },
 ];
 
 export default function Navbar() {
