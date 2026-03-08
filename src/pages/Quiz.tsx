@@ -139,17 +139,17 @@ export default function Quiz() {
           <div className="p-6 rounded-xl border bg-card">
             <h2 className="font-display font-semibold text-lg mb-6">{q.question}</h2>
             <div className="space-y-3">
-              {q.options.map((opt) => {
-                const letter = opt.charAt(0);
-                const isCorrect = letter === q.correct_answer;
-                const isSelected = letter === selected;
+              {q.options.map((opt, idx) => {
+                const correctIdx = getCorrectIndex(q);
+                const isCorrect = idx === correctIdx;
+                const isSelected = idx === selected;
                 return (
-                  <button key={opt} onClick={() => handleSelect(opt)} disabled={!!selected}
+                  <button key={opt} onClick={() => handleSelect(idx)} disabled={selected !== null}
                     className={cn("w-full text-left p-4 rounded-lg border transition-all text-sm",
-                      !selected && "hover:border-primary/50 hover:bg-primary/5",
-                      selected && isCorrect && "border-success bg-success/10",
-                      selected && isSelected && !isCorrect && "border-destructive bg-destructive/10",
-                      selected && !isCorrect && !isSelected && "opacity-50"
+                      selected === null && "hover:border-primary/50 hover:bg-primary/5",
+                      selected !== null && isCorrect && "border-success bg-success/10",
+                      selected !== null && isSelected && !isCorrect && "border-destructive bg-destructive/10",
+                      selected !== null && !isCorrect && !isSelected && "opacity-50"
                     )}>
                     {opt}
                   </button>
