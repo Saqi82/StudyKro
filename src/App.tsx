@@ -52,6 +52,7 @@ const App = () => (
         <BrowserRouter>
           <Navbar />
           <AnimatedRoutes />
+          <Footer />
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
