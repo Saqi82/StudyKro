@@ -60,7 +60,7 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href="https://github.com"
+                  href="https://github.com/studymindai/studymind"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sm text-muted-foreground hover:text-foreground transition-colors"
@@ -70,7 +70,7 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href="mailto:support@studymindai.com"
+                  href="mailto:hello@studymindai.com"
                   className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                 >
                   Contact
