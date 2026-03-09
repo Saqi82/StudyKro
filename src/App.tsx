@@ -8,6 +8,7 @@ import { AnimatePresence } from "framer-motion";
 import ErrorBoundary from "./components/ErrorBoundary";
 import OfflineBanner from "./components/OfflineBanner";
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 import Loader from "./components/Loader";
 
 const Landing = lazy(() => import("./pages/Landing"));
@@ -51,6 +52,7 @@ const App = () => (
         <BrowserRouter>
           <Navbar />
           <AnimatedRoutes />
+          <Footer />
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
