@@ -16,7 +16,13 @@ export default function ThemeToggle() {
   }, [dark]);
 
   return (
-    <Button variant="ghost" size="icon" onClick={() => setDark(!dark)} className="rounded-full" aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}>
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={() => setDark(!dark)}
+      className="rounded-full border border-border/20 bg-card/70"
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+    >
       {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
     </Button>
   );

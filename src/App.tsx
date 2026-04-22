@@ -18,6 +18,7 @@ const Quiz = lazy(() => import("./pages/Quiz"));
 const StudyPlan = lazy(() => import("./pages/StudyPlan"));
 const ExamTips = lazy(() => import("./pages/ExamTips"));
 const About = lazy(() => import("./pages/About"));
+const Contact = lazy(() => import("./pages/Contact"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -35,6 +36,7 @@ function AnimatedRoutes() {
                 <Route path="/studyplan" element={<StudyPlan />} />
                 <Route path="/examtips" element={<ExamTips />} />
                 <Route path="/about" element={<About />} />
+                <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </AnimatePresence>
