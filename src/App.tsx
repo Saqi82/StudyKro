@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import ErrorBoundary from "./components/ErrorBoundary";
 import OfflineBanner from "./components/OfflineBanner";
 import Navbar from "./components/Navbar";
@@ -44,18 +45,29 @@ function AnimatedRoutes() {
   );
 }
 
+function AppShell() {
+  const isOnline = useOnlineStatus();
+
+  if (!isOnline) {
+    return <OfflineBanner />;
+  }
+
+  return (
+    <BrowserRouter>
+      <Navbar />
+      <AnimatedRoutes />
+      <Footer />
+    </BrowserRouter>
+  );
+}
+
 const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <OfflineBanner />
-        <BrowserRouter>
-          <Navbar />
-          <AnimatedRoutes />
-          <Footer />
-        </BrowserRouter>
+        <AppShell />
       </TooltipProvider>
     </QueryClientProvider>
   </ErrorBoundary>

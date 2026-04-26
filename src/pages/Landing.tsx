@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { FileText, Layers, ClipboardList, Calendar, Target, Sparkles, BookOpen, Rocket, ArrowRight, Download, NotebookPen, WandSparkles } from "lucide-react";
+import { FileText, Layers, ClipboardList, Calendar, Target, Sparkles, BookOpen, Rocket, ArrowRight, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PageWrapper from "@/components/PageWrapper";
 import { mobileAppDownload } from "@/lib/mobileApp";
@@ -9,44 +9,44 @@ const features = [
   {
     icon: FileText,
     title: "Notes Summarizer",
-    desc: "Paste lecture notes and get a calmer, more teachable version with key points, definitions, and formulas.",
-    why: "Best when your notes feel dense and you need a first pass before revision.",
+    desc: "Turn long notes into concise explanations, key points, and revision-ready material.",
+    why: "Use it when you need to understand content quickly before moving into review.",
     to: "/summarizer",
   },
   {
     icon: Layers,
     title: "Flashcard Generator",
-    desc: "Turn long material into quick prompts you can revisit in spare moments.",
-    why: "Useful for active recall when rereading is no longer enough.",
+    desc: "Convert study material into flashcards for active recall and repeated revision.",
+    why: "Useful when you want faster revision instead of passive rereading.",
     to: "/flashcards",
   },
   {
     icon: ClipboardList,
     title: "Quiz Generator",
-    desc: "Build practice quizzes with explanations so mistakes teach you something.",
-    why: "Helpful when you want a confidence check before the real exam.",
+    desc: "Create practice questions to test understanding and identify weak areas.",
+    why: "Helpful for checking progress before exams or assignments.",
     to: "/quiz",
   },
   {
     icon: Calendar,
     title: "Study Plan",
-    desc: "Create a steady day-by-day rhythm around your exam date and energy.",
-    why: "Good for turning vague pressure into a real schedule.",
+    desc: "Build a realistic study schedule based on your timeline and priorities.",
+    why: "Best for turning pressure into a practical preparation plan.",
     to: "/studyplan",
   },
   {
     icon: Target,
-    title: "Exam Predictor",
-    desc: "Spot likely themes, weak areas, and last-minute priorities before test day.",
-    why: "Great for narrowing focus when time is short.",
+    title: "Exam Tips",
+    desc: "Focus on likely topics, important areas, and last-step preparation guidance.",
+    why: "Useful when you need direction for efficient final review.",
     to: "/examtips",
   },
 ];
 
 const steps = [
-  { icon: Sparkles, title: "Choose a Tool", desc: "Pick the chapter that matches the kind of help you need right now." },
-  { icon: BookOpen, title: "Add Your Material", desc: "Paste notes or describe the topic so the app can guide the next step." },
-  { icon: Rocket, title: "Learn With Momentum", desc: "Review the output, use the teaching cues, and keep moving forward." },
+  { icon: Sparkles, title: "Choose a Tool", desc: "Select the feature that fits your current study task." },
+  { icon: BookOpen, title: "Add Your Material", desc: "Paste your notes or topic details to generate focused support." },
+  { icon: Rocket, title: "Review and Prepare", desc: "Use the output to revise, test yourself, and plan the next step." },
 ];
 
 export default function Landing() {
@@ -63,60 +63,48 @@ export default function Landing() {
           <div className="relative grid items-center gap-8 md:grid-cols-[1.18fr_0.82fr]">
             <div className="max-w-2xl">
               <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/82">
-                In smart ways to study, not more tools to use
+                Clear AI tools for better study preparation
               </span>
               <div className="mt-5 flex items-center gap-4">
                 <img src="/favicon.png" alt="StudyKro logo" className="h-16 w-16 rounded-[1.4rem] bg-white/90 p-2 object-contain shadow-lg sm:h-20 sm:w-20" />
                 <div>
                   <p className="text-sm font-semibold uppercase tracking-[0.28em] text-white/65">StudyKro</p>
-                  <h1 className="mt-2 max-w-3xl text-4xl font-display font-bold tracking-tight sm:text-5xl md:text-[3.7rem]">
-                    Study sessions that feel more like a guided lesson than a stress spiral.
+                  <h1 className="mt-2 max-w-3xl text-3xl font-display font-bold tracking-tight sm:text-5xl md:text-[3.7rem]">
+                    Summarize, revise, and prepare with clarity.
                   </h1>
                 </div>
               </div>
               <p className="mt-5 max-w-2xl text-base leading-8 text-white/80 sm:text-lg">
-                StudyKro helps learners move from raw notes to real understanding with summaries, flashcards, quizzes, plans, and exam guidance that explain why each next step matters.
+                StudyKro helps students turn notes into concise summaries, flashcards, quizzes, study plans, and exam-focused preparation support.
               </p>
               <div className="mt-6 flex flex-wrap gap-3 text-sm text-white/78">
-                <span className="rounded-full border border-white/15 bg-white/8 px-4 py-2">Warm, accessible palette</span>
-                <span className="rounded-full border border-white/15 bg-white/8 px-4 py-2">Guided study flow</span>
-                <span className="rounded-full border border-white/15 bg-white/8 px-4 py-2">Presentation refresh only</span>
+                <span className="rounded-full border border-white/15 bg-white/8 px-4 py-2">Summaries that save time</span>
+                <span className="rounded-full border border-white/15 bg-white/8 px-4 py-2">Flashcards for active recall</span>
+                <span className="rounded-full border border-white/15 bg-white/8 px-4 py-2">Focused exam preparation</span>
               </div>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <Button asChild size="lg" className="bg-white px-7 font-semibold text-slate-900 hover:bg-white/90">
+                <Button asChild size="lg" className="w-full bg-white px-7 font-semibold text-slate-900 hover:bg-white/90 sm:w-auto">
                   <Link to="/summarizer">Get Started</Link>
                 </Button>
-                <Button asChild size="lg" variant="outline" className="border-white/25 bg-white/5 text-white hover:bg-white/10">
+                <Button asChild size="lg" variant="outline" className="w-full border-white/25 bg-white/5 text-white hover:bg-white/10 sm:w-auto">
                   <Link to="/about" className="inline-flex items-center gap-2">
-                    Meet the team
+                    Learn more
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
               </div>
-              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-                {mobileAppDownload.isConfigured ? (
-                  <Button asChild size="lg" variant="outline" className="border-[#d5b87b]/70 bg-[#d5b87b] text-[#103937] hover:bg-[#e1c58f] hover:text-[#103937]">
-                    <a
-                      href={mobileAppDownload.url}
-                      target={mobileAppDownload.isExternal ? "_blank" : undefined}
-                      rel={mobileAppDownload.isExternal ? "noopener noreferrer" : undefined}
-                      className="inline-flex items-center gap-2"
-                    >
-                      <Download className="h-4 w-4" />
-                      Get our app
-                    </a>
-                  </Button>
-                ) : (
-                  <Button size="lg" variant="outline" disabled className="border-white/20 bg-white/5 text-white/75">
+              <div className="mt-3">
+                <Button asChild size="lg" variant="outline" className="w-full border-[#d5b87b]/70 bg-[#d5b87b] text-[#103937] hover:bg-[#e1c58f] hover:text-[#103937] sm:w-auto">
+                  <a
+                    href={mobileAppDownload.url}
+                    target={mobileAppDownload.isExternal ? "_blank" : undefined}
+                    rel={mobileAppDownload.isExternal ? "noopener noreferrer" : undefined}
+                    className="inline-flex items-center gap-2"
+                  >
                     <Download className="h-4 w-4" />
-                    Get our app
-                  </Button>
-                )}
-                <p className="text-sm text-white/72">
-                  {mobileAppDownload.isConfigured
-                    ? ""
-                    : `Add VITE_ANDROID_APP_URL or upload the APK to ${mobileAppDownload.fallbackPath} to enable this button.`}
-                </p>
+                    Download Android App
+                  </a>
+                </Button>
               </div>
             </div>
 
@@ -127,30 +115,30 @@ export default function Landing() {
                     <img src="/favicon.png" alt="StudyKro icon" className="h-11 w-11 rounded-2xl bg-white p-1 object-contain shadow-sm" />
                     <div>
                       <p className="font-display text-lg font-bold">StudyKro</p>
-                      <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#6b8f89]">Strat learning today</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#6b8f89]">Focused study support</p>
                     </div>
                   </div>
                   <div className="mt-4 space-y-3">
                     <div className="rounded-2xl bg-white p-4 shadow-sm">
-                      <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#7b6b55]">Why learners start here</p>
-                      <p className="mt-2 text-sm text-slate-600">The interface gives you a first foothold: understand the material, then practice it, then plan the next pass.</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#7b6b55]">Built for practical revision</p>
+                      <p className="mt-2 text-sm text-slate-600">Understand the material first, then practice recall, then organize the next steps of preparation.</p>
                     </div>
                     <div className="grid grid-cols-3 gap-3">
                       <div className="rounded-2xl bg-[#103937] px-3 py-4 text-center text-white">
                         <p className="text-lg font-bold">5</p>
-                        <p className="text-[11px] uppercase tracking-[0.22em] text-white/70">Chapters</p>
+                        <p className="text-[11px] uppercase tracking-[0.22em] text-white/70">Tools</p>
                       </div>
                       <div className="rounded-2xl bg-white px-3 py-4 text-center shadow-sm">
-                        <p className="text-lg font-bold text-[#103937]">Kind</p>
-                        <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">Feedback</p>
+                        <p className="text-lg font-bold text-[#103937]">Clear</p>
+                        <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">Outputs</p>
                       </div>
                       <div className="rounded-2xl bg-[#d5b87b] px-3 py-4 text-center text-[#103937]">
-                        <p className="text-lg font-bold">AA</p>
-                        <p className="text-[11px] uppercase tracking-[0.22em] text-[#103937]/70">Contrast</p>
+                        <p className="text-lg font-bold">Ethical</p>
+                        <p className="text-[11px] uppercase tracking-[0.22em] text-[#103937]/70">Approach</p>
                       </div>
                     </div>
                     <div className="rounded-2xl border border-dashed border-[#d5b87b] bg-[#fff8eb] px-4 py-3 text-sm text-[#5d5546]">
-                      Small teaching cue: every tool includes a short explanation near the action so the screen supports learning, not just clicks.
+                      Designed to support learning with focused tools and professional presentation.
                     </div>
                   </div>
                 </div>
@@ -163,18 +151,16 @@ export default function Landing() {
       <section className="py-12">
         <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="note-label">OUR TOOLS</p>
-            <h2 className="mt-3 text-3xl font-display font-bold">Five tools, each designed around a real study moment.</h2>
+            <p className="note-label">Core tools</p>
+            <h2 className="mt-3 text-3xl font-display font-bold">Everything on the platform serves a real study need.</h2>
           </div>
-          {/* <p className="max-w-xl text-sm text-muted-foreground">The cards lean slightly in rhythm instead of sitting in a sterile grid, so the page feels authored by a person rather than stamped out by a dashboard kit.</p> */}
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {features.map((feature, index) => (
-          <motion.div key={feature.to} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + index * 0.05 }}>
+            <motion.div key={feature.to} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + index * 0.05 }}>
               <Link
                 to={feature.to}
                 className="group block h-full rounded-[20px] border border-border/20 bg-card/88 p-6 card-shadow transition-all hover:-translate-y-1 hover:border-primary/30 hover:elevated-shadow"
-                style={{ transform: `rotate(${index % 2 === 0 ? -0.35 : 0.25}deg)` }}
               >
                 <div className="mb-6 flex items-center justify-between">
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -195,8 +181,8 @@ export default function Landing() {
 
       <section className="py-12">
         <div className="mb-8 text-center">
-          <p className="note-label">How the flow teaches</p>
-          <h2 className="mt-3 text-3xl font-display font-bold">A study rhythm that builds confidence in small steps.</h2>
+          <p className="note-label">How it works</p>
+          <h2 className="mt-3 text-3xl font-display font-bold">A simple workflow for better preparation.</h2>
         </div>
         <div className="grid gap-6 md:grid-cols-3">
           {steps.map((step, index) => (
@@ -220,46 +206,38 @@ export default function Landing() {
 
       <section className="grid gap-6 py-12 lg:grid-cols-[1.08fr_0.92fr]">
         <div className="paper-panel px-6 py-7">
-          <p className="note-label">Built with educational DNA</p>
-          <h2 className="mt-4 text-3xl font-display font-bold">The interface keeps whispering the next helpful thing.</h2>
+          <p className="note-label">Professional focus</p>
+          <h2 className="mt-4 text-3xl font-display font-bold">Built to keep study preparation clear, useful, and responsible.</h2>
           <p className="mt-3 helper-copy">
-            Instead of leaving learners alone with a form, the refreshed layout adds context, “why this matters” cues, and warmer states so the product teaches before the AI result even arrives.
+            StudyKro is designed to help users understand material, practice actively, and prepare with structure. The platform stays focused on learning outcomes instead of clutter or unnecessary claims.
           </p>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-[16px] bg-muted/55 p-4">
-              <NotebookPen className="h-5 w-5 text-primary" />
-              <p className="mt-3 font-display font-semibold">Context before action</p>
-              <p className="micro-note mt-1">Each page explains what to paste, when to use the tool, and what kind of output to expect.</p>
-            </div>
-            <div className="rounded-[16px] bg-muted/55 p-4">
-              <WandSparkles className="h-5 w-5 text-accent" />
-              <p className="mt-3 font-display font-semibold">Emotion before utility</p>
-              <p className="micro-note mt-1">Warm surfaces, paper-like texture, and soft motion make the opening seconds feel calmer.</p>
-            </div>
+          <div className="mt-6 rounded-[16px] bg-muted/55 p-4">
+            <p className="font-display font-semibold">What users can expect</p>
+            <p className="micro-note mt-2">Clear inputs, practical outputs, and support that respects accuracy, effort, and academic integrity.</p>
           </div>
         </div>
         <div className="paper-panel px-6 py-7">
-          <p className="note-label">A quick starting path</p>
+          <p className="note-label">Recommended flow</p>
           <ol className="mt-4 space-y-4">
             <li className="flex gap-4">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/12 font-semibold text-primary">1</span>
               <div>
                 <p className="font-display font-semibold">Start with the Summarizer</p>
-                <p className="micro-note">It reduces overload and gives the rest of the tools better raw material.</p>
+                <p className="micro-note">Use it to reduce information overload and create a clearer base for revision.</p>
               </div>
             </li>
             <li className="flex gap-4">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/12 font-semibold text-primary">2</span>
               <div>
                 <p className="font-display font-semibold">Move to Flashcards or Quiz</p>
-                <p className="micro-note">That shift turns passive reading into active recall.</p>
+                <p className="micro-note">Switch into active recall to strengthen understanding and memory.</p>
               </div>
             </li>
             <li className="flex gap-4">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/12 font-semibold text-primary">3</span>
               <div>
-                <p className="font-display font-semibold">Finish with a Plan or Exam Tips</p>
-                <p className="micro-note">The final step helps learners decide what deserves attention next.</p>
+                <p className="font-display font-semibold">Finish with Plan or Exam Tips</p>
+                <p className="micro-note">Organize the remaining work and focus attention where it matters most.</p>
               </div>
             </li>
           </ol>

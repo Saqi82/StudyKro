@@ -1,73 +1,91 @@
-# Welcome to your Lovable project
+# StudyMind Web
 
-## Project info
+StudyMind Web is the browser-based frontend for the StudyMind learning platform. It includes AI-assisted tools for summarizing notes, generating flashcards, creating quizzes, building study plans, and showing exam tips.
 
-**URL**: https://studybuddy-ai-local.lovable.app
+This project is the Hostinger deployment target. It builds to static files, while Supabase remains the backend for AI features and data access.
 
-## How can I edit this code?
+## Tech stack
 
-There are several ways of editing your application.
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- shadcn/ui
+- Supabase Edge Functions
 
-**Use Lovable**
+## Features
 
-Simply visit the https://studybuddy-ai-local.lovable.app and start prompting.
+- Notes summarizer
+- Flashcard generator
+- Quiz generator
+- Study plan generator
+- Exam tips
+- Contact page
+- APK download link for the Android app
 
-Changes made via Lovable will be committed automatically to this repo.
+## Environment variables
 
-**Use your preferred IDE**
+Copy `.env.example` to `.env` and fill in the values:
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+```bash
+cp .env.example .env
+```
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+Required variables:
 
-Follow these steps:
+- `VITE_SUPABASE_PROJECT_ID`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+- `VITE_SUPABASE_URL`
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+Optional variable:
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+- `VITE_ANDROID_APP_URL` to point the landing page download button to a hosted APK
 
-# Step 3: Install the necessary dependencies.
-npm i
+These values are used at build time for local development and production builds. They are not uploaded to Hostinger as a server runtime config.
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+## Local development
+
+```bash
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+## Production build
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```bash
+npm run build
+```
 
-**Use GitHub Codespaces**
+For Hostinger-specific deployment builds, you can also use:
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```bash
+npm run build:hostinger
+```
 
-## What technologies are used for this project?
+The build output is generated in `dist/`.
 
-This project is built with:
+## Hostinger deployment
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Hostinger Business hosting can serve this app as a static site from the domain root.
 
-## How can I deploy this project?
+1. Run `npm run build:hostinger`
+2. Open the generated `dist/` folder
+3. Upload the contents of `dist/` into Hostinger `public_html`
+4. Keep the generated `.htaccess` file in `public_html` so direct links like `/about` and `/contact` resolve to `index.html`
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+The uploaded artifact set should include:
 
-## Can I connect a custom domain to my Lovable project?
+- `index.html`
+- `assets/`
+- `manifest.json`
+- favicon and icon files
+- `downloads/studykro.apk`
+- `.htaccess`
 
-Yes, you can!
+## GitHub upload checklist
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+- Keep `.env` local only
+- Commit `.env.example` instead of secrets
+- Make sure your Supabase Edge Functions are deployed
+- Update `VITE_ANDROID_APP_URL` when the APK is published
+- Upload only the contents of `dist/` to Hostinger, not the source project

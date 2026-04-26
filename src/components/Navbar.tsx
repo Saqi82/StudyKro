@@ -1,17 +1,17 @@
 import { Link, useLocation } from "react-router-dom";
-import { FileText, Layers, ClipboardList, Calendar, Target, Menu, X, Info, Mail, ArrowRight, Sparkles } from "lucide-react";
+import { FileText, Layers, ClipboardList, Calendar, Target, Menu, X, Info, Mail, ArrowRight } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { to: "/summarizer", label: "Smart", sublabel: "Summarizer", icon: FileText },
-  { to: "/flashcards", label: "Smart", sublabel: "Flashcards", icon: Layers },
-  { to: "/quiz", label: "Smart", sublabel: "Quiz", icon: ClipboardList },
-  { to: "/studyplan", label: "Smart", sublabel: "Study Plan", icon: Calendar },
-  { to: "/examtips", label: "Smart", sublabel: "Exam Tips", icon: Target },
-  { to: "/about", label: "OUR", sublabel: "Story", icon: Info },
-  { to: "/contact", label: "Write to", sublabel: "US", icon: Mail },
+  { to: "/summarizer", label: "Tool", sublabel: "Summarizer", icon: FileText },
+  { to: "/flashcards", label: "Tool", sublabel: "Flashcards", icon: Layers },
+  { to: "/quiz", label: "Tool", sublabel: "Quiz", icon: ClipboardList },
+  { to: "/studyplan", label: "Tool", sublabel: "Study Plan", icon: Calendar },
+  { to: "/examtips", label: "Tool", sublabel: "Exam Tips", icon: Target },
+  { to: "/about", label: "About", sublabel: "Platform", icon: Info },
+  { to: "/contact", label: "Get in", sublabel: "Touch", icon: Mail },
 ];
 
 export default function Navbar() {
@@ -20,12 +20,12 @@ export default function Navbar() {
 
   return (
     <nav className="sticky top-0 z-50 border-b border-border/20 bg-background/80 backdrop-blur-xl">
-      <div className="container flex h-[76px] items-center justify-between">
+      <div className="container flex h-[68px] items-center justify-between px-4 sm:h-[76px] sm:px-6">
         <Link to="/" className="flex items-center gap-3 font-display text-lg font-bold">
-          <img src="/favicon.png" alt="StudyKro logo" className="h-11 w-11 rounded-[14px] bg-white/80 p-1.5 object-contain shadow-sm" />
+          <img src="/favicon.png" alt="StudyKro logo" className="h-10 w-10 rounded-[14px] bg-white/80 p-1.5 object-contain shadow-sm sm:h-11 sm:w-11" />
           <div className="flex flex-col leading-none">
             <span className="gradient-text text-base sm:text-lg">StudyKro</span>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-muted-foreground">Warm AI study help</span>
+            <span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-muted-foreground sm:text-[10px] sm:tracking-[0.26em]">AI study tools</span>
           </div>
         </Link>
 
@@ -51,10 +51,6 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="hidden rounded-full border border-success/20 bg-success/10 px-3 py-1 text-xs font-medium text-success sm:inline-flex sm:items-center sm:gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-success animate-pulse-glow" />
-            Live
-          </span>
           <ThemeToggle />
           <button className="rounded-full border border-border/20 bg-card/70 p-2 md:hidden" onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"}>
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -65,9 +61,9 @@ export default function Navbar() {
       {open && (
         <div className="space-y-2 border-t border-border/20 bg-background/95 px-4 pb-5 pt-4 md:hidden">
           <div className="paper-panel mb-3 px-4 py-4">
-            <p className="note-label">Learning trail</p>
-            <p className="mt-3 font-display text-lg font-semibold text-foreground">Pick the chapter that matches your next study step.</p>
-            <p className="mt-1 text-sm text-muted-foreground">Summarize first, test yourself second, then turn weak spots into a plan.</p>
+            <p className="note-label">Navigation</p>
+            <p className="mt-3 font-display text-lg font-semibold text-foreground">Choose the tool that matches your study task.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Use summaries, flashcards, quizzes, study plans, and exam guidance in a clear workflow.</p>
           </div>
           {links.map((link) => (
             <Link
@@ -91,10 +87,6 @@ export default function Navbar() {
               <ArrowRight className="h-4 w-4" />
             </Link>
           ))}
-          <div className="flex items-start gap-3 rounded-[14px] border border-border/20 bg-card/70 px-4 py-3 text-sm text-muted-foreground">
-            <Sparkles className="mt-0.5 h-4 w-4 text-accent" />
-            <p>Each screen now explains why an action matters, not just what to click.</p>
-          </div>
         </div>
       )}
     </nav>

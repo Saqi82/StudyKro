@@ -41,16 +41,16 @@ export default function Contact() {
       if (response.ok) {
         toast({
           title: "Message sent",
-          description: "Thanks for reaching out. We’ll read it carefully and reply as soon as we can.",
+          description: "Thanks for reaching out. We will review your message and reply as soon as possible.",
         });
         setFormData({ name: "", email: "", subject: "", message: "" });
       } else {
         throw new Error("Failed to send message");
       }
-    } catch (error) {
+    } catch {
       toast({
-        title: "That message didn’t go through",
-        description: "Please try again in a moment, or email us directly if the form keeps acting up.",
+        title: "Message not sent",
+        description: "Please try again in a moment. If the issue continues, contact us through another available channel.",
         variant: "destructive",
       });
     } finally {
@@ -66,10 +66,10 @@ export default function Contact() {
     <PageWrapper>
       <section className="py-10 text-center">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <p className="note-label">Write to us</p>
+          <p className="note-label">Contact</p>
           <h1 className="mb-4 mt-4 text-4xl font-display font-bold md:text-5xl">Contact Us</h1>
           <p className="mx-auto mb-8 max-w-2xl text-lg text-muted-foreground">
-            Suggestions, support questions, bugs, and thoughtful feedback are all welcome. This page keeps the tone warm on purpose, because asking for help should not feel formal or cold.
+            Use this form for support questions, bug reports, or feedback. Communication stays clear, respectful, and focused on helping you use the platform effectively.
           </p>
         </motion.div>
       </section>
@@ -83,7 +83,7 @@ export default function Contact() {
                   <MessageSquare className="h-5 w-5" />
                   Send us a message
                 </CardTitle>
-                <p className="micro-note">Why this matters: better learning products are built through real learner feedback, not assumptions.</p>
+                <p className="micro-note">Describe the issue or request clearly so it can be reviewed properly.</p>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-6">
@@ -131,7 +131,7 @@ export default function Contact() {
                     <Label htmlFor="message">Message</Label>
                     <Textarea
                       id="message"
-                      placeholder="Tell us what you noticed, what felt confusing, or what you’d love to see improved..."
+                      placeholder="Describe your question, issue, or feedback..."
                       value={formData.message}
                       onChange={(e) => handleChange("message", e.target.value)}
                       rows={6}

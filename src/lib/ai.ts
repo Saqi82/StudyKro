@@ -1,6 +1,5 @@
-// ========== STUDYBUDDY AI OFFICIAL API INTEGRATION ==========
-// Using Supabase Edge Functions for official AI backend calls.
-// Local model API support is left commented for reference.
+// Production integration for the hosted web app.
+// StudyMind Web calls Supabase Edge Functions directly; no local server is required.
 
 import { supabase } from "@/integrations/supabase/client";
 
@@ -22,9 +21,9 @@ export async function callAI(functionName: string, body: Record<string, any>) {
   return data;
 }
 
-// ========== LEGACY LOCAL API ==========
-// Previous local API implementation uses a StudyBuddy server on localhost.
-// Keep it here commented out for debugging or fallback.
+// Legacy local API fallback:
+// The files below are kept only as a dev reference and are not part of the
+// Hostinger production deployment path.
 /*
 import { callAI as callLocalAI } from "./aiLocal";
 

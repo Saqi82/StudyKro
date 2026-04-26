@@ -1,5 +1,5 @@
-// AI Integration with Local StudyBuddy API
-// Replaces previous Supabase/Gemini integration
+// Legacy local API integration for optional development-only fallback.
+// The hosted web app does not import this file in production.
 
 import { API_CONFIG, makeAPIRequest } from "./apiConfig";
 

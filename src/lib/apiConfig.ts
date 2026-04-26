@@ -1,7 +1,7 @@
-// API Configuration for StudyBuddy AI Local Model
-// Uses local API server instead of cloud services
+// Legacy local API configuration for optional development-only experiments.
+// Production hosting uses Supabase Edge Functions via src/lib/ai.ts.
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
+const API_BASE_URL = import.meta.env.VITE_LOCAL_API_URL || "http://localhost:5000";
 
 export const API_CONFIG = {
   BASE_URL: API_BASE_URL,
